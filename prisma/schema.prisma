@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Recomendado (produção/Vercel): postgresql
+  // Local rápido: você pode usar Postgres local ou trocar para provider="sqlite" e DATABASE_URL="file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Content {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  price       Int      // in cents
+  isFree      Boolean  @default(false)
+  type        String   // "photo" | "video"
+  thumbnail   String?
+  fileUrl     String
+  createdAt   DateTime @default(now())
+  orders      Order[]
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  userId        String
+  contentId     String
+  amount        Int
+  status        String   @default("pending") // pending | paid | delivered
+  paymentToken  String   @unique
+  paymentMethod String?  // "pix" | "stripe"
+  stripeSessionId String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content       Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+}
