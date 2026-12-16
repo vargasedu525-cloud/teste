@@ -38,10 +38,11 @@ export default function AdminPanel() {
 
   async function createContent(e: React.FormEvent) {
     e.preventDefault();
+    if (!fileUrl.trim()) { alert("Informe a URL do arquivo principal (ou faça upload)."); return; }
     const res = await fetch("/api/admin/contents", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, description, price: Math.round(Number(price) * 100), isFree, type, fileUrl, thumbnail }),
+      body: JSON.stringify({ title, description, price: Math.round(Number(price) * 100), isFree, type, fileUrl: fileUrl.trim(), thumbnail: thumbnail.trim() }),
     });
     if (!res.ok) { alert("Erro ao criar conteúdo"); return; }
     setTitle(""); setDescription(""); setPrice("0"); setIsFree(false); setFileUrl(""); setThumbnail("");
@@ -76,14 +77,20 @@ export default function AdminPanel() {
             <option value="video">Vídeo</option>
           </select>
           <div>
-            <label className="mb-1 block text-sm text-neutral-400">Arquivo principal (upload)</label>
-            <input type="file" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], "file")} />
-            {fileUrl && <p className="mt-1 text-xs text-emerald-400">{fileUrl}</p>}
+            <label className="mb-1 block text-sm text-neutral-400">URL do arquivo principal (obrigatório)</label>
+            <input className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm" placeholder="https://... ou /uploads/..." value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} required />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-neutral-400">Thumbnail (upload)</label>
+            <label className="mb-1 block text-sm text-neutral-400">Upload local (opcional) — salva em /uploads</label>
+            <input type="file" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], "file")} />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm text-neutral-400">URL da thumbnail (opcional)</label>
+            <input className="w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm" placeholder="https://..." value={thumbnail} onChange={(e) => setThumbnail(e.target.value)} />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm text-neutral-400">Upload thumbnail local (opcional)</label>
             <input type="file" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], "thumb")} />
-            {thumbnail && <p className="mt-1 text-xs text-emerald-400">{thumbnail}</p>}
           </div>
           <button disabled={uploading} className="rounded bg-brand-600 px-4 py-2 hover:bg-brand-500 disabled:opacity-50">Salvar conteúdo</button>
         </form>
